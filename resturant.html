@@ -1,0 +1,1351 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sai Restaurant - Good Food • Good Mood | Digital QR Menu</title>
+
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+
+    <!-- Google Fonts: Playfair Display, Cinzel & Plus Jakarta Sans -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700;800&family=Playfair+Display:ital,wght@0,600;0,700;0,800;1,600&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+
+    <!-- Font Awesome Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+
+    <!-- QRCode.js for 17-Table QR Code Generation -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Plus Jakarta Sans', 'sans-serif'],
+                        serif: ['Playfair Display', 'serif'],
+                        display: ['Cinzel', 'serif'],
+                    },
+                    colors: {
+                        obsidian: {
+                            950: '#0a0807',
+                            900: '#0f0d0c',
+                            850: '#161311',
+                            800: '#1d1916',
+                            700: '#2a241f',
+                        },
+                        gold: {
+                            300: '#fde047',
+                            400: '#facc15',
+                            500: '#f5b915',
+                            600: '#d4af37',
+                            700: '#b48a1e',
+                            900: '#423008',
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+
+    <style>
+        /* Subtle luxury chalkboard / dark texture */
+        body {
+            background-color: #0f0d0c;
+            background-image: 
+                radial-gradient(circle at 50% 0%, rgba(245, 185, 21, 0.08) 0%, transparent 55%),
+                radial-gradient(circle at 85% 90%, rgba(212, 175, 55, 0.05) 0%, transparent 45%);
+            color: #f5f2eb;
+        }
+
+        /* Hide scrollbars on horizontal category strip */
+        .no-scrollbar::-webkit-scrollbar {
+            display: none;
+        }
+        .no-scrollbar {
+            -ms-overflow-style: none;
+            scrollbar-width: none;
+        }
+
+        /* FSSAI Authentic Veg & Non-Veg Indicators */
+        .fssai-veg {
+            width: 16px;
+            height: 16px;
+            border: 1.5px solid #22c55e;
+            border-radius: 3px;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            flex-shrink: 0;
+            background: rgba(34, 197, 94, 0.08);
+        }
+        .fssai-veg::after {
+            content: '';
+            width: 8px;
+            height: 8px;
+            background-color: #22c55e;
+            border-radius: 50%;
+        }
+
+        .fssai-nonveg {
+            width: 16px;
+            height: 16px;
+            border: 1.5px solid #ef4444;
+            border-radius: 3px;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            flex-shrink: 0;
+            background: rgba(239, 68, 68, 0.08);
+        }
+        .fssai-nonveg::after {
+            content: '';
+            width: 0;
+            height: 0;
+            border-left: 4.5px solid transparent;
+            border-right: 4.5px solid transparent;
+            border-bottom: 8px solid #ef4444;
+        }
+
+        /* Gold ornamental border glow */
+        .gold-card {
+            background: linear-gradient(145deg, rgba(29, 25, 22, 0.92), rgba(18, 15, 13, 0.96));
+            border: 1px solid rgba(212, 175, 55, 0.22);
+            transition: all 0.22s ease;
+        }
+        .gold-card:hover {
+            border-color: rgba(245, 185, 21, 0.55);
+            box-shadow: 0 8px 24px -6px rgba(245, 185, 21, 0.12);
+        }
+
+        /* A4 Print Stylesheet for All 17 Table QR Cards */
+        @media print {
+            @page {
+                size: A4 portrait;
+                margin: 10mm;
+            }
+            body {
+                background: #ffffff !important;
+                color: #000000 !important;
+            }
+            body * {
+                visibility: hidden;
+            }
+            #qr-print-grid, #qr-print-grid * {
+                visibility: visible;
+            }
+            #qr-print-grid {
+                position: absolute;
+                left: 0;
+                top: 0;
+                width: 100%;
+                display: grid !important;
+                grid-template-columns: repeat(3, 1fr) !important;
+                gap: 12px !important;
+                padding: 0 !important;
+                background: #ffffff !important;
+            }
+            .qr-table-card {
+                break-inside: avoid;
+                page-break-inside: avoid;
+                background: #ffffff !important;
+                border: 2px solid #b48a1e !important;
+                box-shadow: none !important;
+                padding: 12px !important;
+                color: #0f0d0c !important;
+            }
+            .no-print-in-card {
+                display: none !important;
+            }
+        }
+    </style>
+</head>
+<body class="min-h-screen antialiased pb-32 selection:bg-gold-500 selection:text-obsidian-950">
+
+    <!-- STICKY TOP HEADER -->
+    <header class="sticky top-0 z-30 bg-obsidian-950/95 backdrop-blur-md border-b border-gold-600/25 shadow-lg shadow-black/50">
+        <div class="max-w-4xl mx-auto px-4 pt-3 pb-2.5">
+            
+            <!-- Top Brand & Controls Row -->
+            <div class="flex items-center justify-between gap-2">
+                <!-- Sai Restaurant Emblem & Title -->
+                <div class="flex items-center gap-3 min-w-0">
+                    <div class="w-11 h-11 rounded-2xl bg-gradient-to-br from-gold-400 via-gold-500 to-gold-700 text-obsidian-950 flex items-center justify-center shadow-md shadow-gold-500/20 flex-shrink-0 border border-gold-300/60">
+                        <i class="fa-solid fa-hat-chef text-xl"></i>
+                    </div>
+                    <div class="truncate">
+                        <div class="flex items-center gap-2">
+                            <h1 class="font-serif font-extrabold text-xl sm:text-2xl tracking-wide bg-gradient-to-r from-gold-300 via-gold-500 to-gold-300 bg-clip-text text-transparent truncate">
+                                Sai Restaurant
+                            </h1>
+                        </div>
+                        <p class="text-[11px] sm:text-xs text-gold-400/80 font-medium tracking-wider uppercase flex items-center gap-1.5">
+                            <span>Good Food</span>
+                            <span class="text-gold-500">•</span>
+                            <span>Good Mood</span>
+                        </p>
+                    </div>
+                </div>
+
+                <!-- Right Controls: Table Badge/Selector + 17 Table QR Studio Button -->
+                <div class="flex items-center gap-2 flex-shrink-0">
+                    <!-- Table Number Selector / Locked Indicator -->
+                    <div id="table-badge-container" class="flex items-center bg-obsidian-800 border border-gold-500/40 rounded-xl px-2.5 py-1.5 shadow-inner">
+                        <i class="fa-solid fa-chair text-gold-400 text-xs mr-1.5"></i>
+                        <label for="table-selector" class="sr-only">Table Number</label>
+                        <select id="table-selector" class="bg-transparent text-gold-300 font-bold text-xs sm:text-sm focus:outline-none cursor-pointer pr-0.5">
+                            <!-- Tables 1 to 17 populated by JS -->
+                        </select>
+                        <span id="table-lock-icon" class="hidden ml-1 text-[10px] text-emerald-400" title="Auto-detected from Table QR">
+                            <i class="fa-solid fa-lock"></i>
+                        </span>
+                    </div>
+
+                    <!-- Prominent 17 Table QR Codes Button -->
+                    <button onclick="openOwnerStudio('qr')" class="bg-gradient-to-r from-gold-500 to-gold-600 hover:from-gold-400 hover:to-gold-500 text-obsidian-950 font-bold text-xs sm:text-sm px-3 py-2 rounded-xl shadow-md shadow-gold-500/15 flex items-center gap-1.5 transition active:scale-95">
+                        <i class="fa-solid fa-qrcode text-sm"></i>
+                        <span class="hidden xs:inline sm:inline">17 Table QR Codes</span>
+                        <span class="inline sm:hidden">17 QRs</span>
+                    </button>
+                </div>
+            </div>
+
+            <!-- Table Verification Banner (Shown when opened without ?table=X) -->
+            <div id="table-verify-banner" class="hidden mt-2.5 bg-gold-900/40 border border-gold-500/30 rounded-xl px-3 py-1.5 flex items-center justify-between text-xs text-gold-200">
+                <div class="flex items-center gap-2">
+                    <i class="fa-solid fa-circle-info text-gold-400"></i>
+                    <span>Select your <strong>Table Number (1–17)</strong> above or scan your table's QR code.</span>
+                </div>
+                <button onclick="this.parentElement.classList.add('hidden')" class="text-gold-400 hover:text-gold-300 font-bold ml-2">✕</button>
+            </div>
+
+            <!-- Search & Veg-Only Toggle Row -->
+            <div class="mt-2.5 flex items-center gap-2">
+                <!-- Search Input -->
+                <div class="relative flex-1">
+                    <i class="fa-solid fa-magnifying-glass absolute left-3.5 top-1/2 -translate-y-1/2 text-gold-500/60 text-xs"></i>
+                    <input type="text" id="search-input" placeholder="Search starters, biryani, ice cream, mocktails..." 
+                        class="w-full pl-9 pr-8 py-2 bg-obsidian-850 border border-gold-600/20 focus:border-gold-500 rounded-xl text-xs sm:text-sm text-stone-100 placeholder-stone-500 focus:outline-none transition">
+                    <button id="clear-search-btn" onclick="clearSearch()" class="hidden absolute right-2.5 top-1/2 -translate-y-1/2 text-stone-400 hover:text-gold-400 p-1">
+                        <i class="fa-solid fa-xmark text-xs"></i>
+                    </button>
+                </div>
+
+                <!-- Veg-Only Switch Pill -->
+                <button id="veg-only-btn" onclick="toggleVegOnly()" class="px-3 py-2 rounded-xl bg-obsidian-850 border border-gold-600/20 hover:border-emerald-500/50 text-xs font-semibold text-stone-300 flex items-center gap-2 transition flex-shrink-0">
+                    <span class="fssai-veg"></span>
+                    <span>Veg Only</span>
+                    <span id="veg-switch-dot" class="w-2 h-2 rounded-full bg-stone-600 transition-colors"></span>
+                </button>
+
+                <!-- Edit Menu Button -->
+                <button onclick="openOwnerStudio('menu')" title="Edit Menu Items & Prices" class="p-2 rounded-xl bg-obsidian-850 border border-gold-600/20 hover:border-gold-500/50 text-gold-400 transition flex-shrink-0">
+                    <i class="fa-solid fa-pen-to-square text-sm"></i>
+                </button>
+            </div>
+        </div>
+
+        <!-- Sticky Horizontal Category Navigation Bar -->
+        <nav class="border-t border-gold-600/15 bg-obsidian-900/95">
+            <div id="category-nav" class="max-w-4xl mx-auto px-4 py-2 flex items-center gap-2 overflow-x-auto no-scrollbar">
+                <!-- Category buttons populated in exact requested order -->
+            </div>
+        </nav>
+    </header>
+
+    <!-- MAIN MENU SHOWCASE -->
+    <main class="max-w-4xl mx-auto px-4 pt-6">
+        
+        <!-- Decorative Welcome Strip -->
+        <div class="mb-6 rounded-2xl bg-gradient-to-r from-obsidian-850 via-obsidian-800 to-obsidian-850 border border-gold-500/25 p-4 flex items-center justify-between gap-4 shadow-md">
+            <div>
+                <div class="text-[11px] font-bold uppercase tracking-widest text-gold-400 mb-0.5">
+                    Table <span id="hero-table-num">1</span> • Self-Ordering Menu
+                </div>
+                <h2 class="font-serif font-bold text-base sm:text-lg text-stone-100">
+                    Freshly Prepared & Served Hot at Your Table
+                </h2>
+                <p class="text-xs text-stone-400 mt-0.5">
+                    Tap <span class="text-gold-400 font-semibold">+ Add</span> on your favorite dishes and send your order directly to our kitchen.
+                </p>
+            </div>
+            <div class="hidden sm:flex w-12 h-12 rounded-full bg-gold-500/10 border border-gold-500/30 items-center justify-center text-gold-400 flex-shrink-0">
+                <i class="fa-solid fa-utensils text-lg"></i>
+            </div>
+        </div>
+
+        <!-- Categorized Menu Container -->
+        <div id="menu-sections-container" class="space-y-9">
+            <!-- Sections rendered in exact order:
+                 1. Starters
+                 2. Main Course
+                 3. Drinks
+                 4. Ice Creams
+                 5. Deserts
+                 6. Mocktails
+            -->
+        </div>
+
+        <!-- Empty Search / Filter State -->
+        <div id="empty-filter-state" class="hidden text-center py-16 px-4 gold-card rounded-3xl">
+            <div class="w-16 h-16 rounded-full bg-gold-500/10 border border-gold-500/30 text-gold-400 flex items-center justify-center mx-auto mb-3 text-2xl">
+                <i class="fa-solid fa-plate-wheat"></i>
+            </div>
+            <h3 class="font-serif font-bold text-xl text-stone-100">No Matching Dishes Found</h3>
+            <p class="text-xs sm:text-sm text-stone-400 mt-1 max-w-md mx-auto">
+                We couldn't find any items matching your search or filter. Reset filters to explore the full Sai Restaurant menu.
+            </p>
+            <button onclick="resetFilters()" class="mt-4 px-5 py-2.5 rounded-xl bg-gold-500 hover:bg-gold-400 text-obsidian-950 font-bold text-xs uppercase tracking-wider transition">
+                Show All Menu Items
+            </button>
+        </div>
+
+        <!-- Footer Sign-Off (Matching Menu Card "Visit Again...!") -->
+        <footer class="mt-12 pt-6 border-t border-gold-600/20 text-center space-y-1.5">
+            <div class="font-serif italic font-bold text-xl text-gold-400 tracking-wide">
+                ✦ Visit Again...! ✦
+            </div>
+            <p class="text-xs text-stone-400">
+                Sai Restaurant • Good Food • Good Mood
+            </p>
+            <p class="text-[11px] text-stone-500">
+                WhatsApp Order Desk: +91 73825 83601
+            </p>
+        </footer>
+    </main>
+
+    <!-- FLOATING BOTTOM CART BAR -->
+    <div id="floating-cart" class="fixed bottom-0 left-0 right-0 z-30 p-3 sm:p-4 pointer-events-none transform translate-y-full transition-transform duration-300">
+        <div class="max-w-4xl mx-auto pointer-events-auto">
+            <button onclick="openCartDrawer()" class="w-full bg-gradient-to-r from-obsidian-850 via-obsidian-800 to-obsidian-850 border-2 border-gold-500 text-stone-100 rounded-2xl p-3.5 sm:px-5 shadow-2xl shadow-black/80 flex items-center justify-between transition active:scale-[0.99]">
+                <div class="flex items-center gap-3">
+                    <div id="cart-badge-count" class="w-10 h-10 rounded-xl bg-gold-500 text-obsidian-950 font-extrabold text-base flex items-center justify-center shadow-md">
+                        0
+                    </div>
+                    <div class="text-left">
+                        <div class="text-[11px] font-bold uppercase tracking-wider text-gold-400">
+                            <span id="cart-bar-table">Table 1</span> • <span id="cart-bar-items-label">0 Items</span>
+                        </div>
+                        <div id="cart-bar-total" class="font-serif font-extrabold text-lg sm:text-xl text-white leading-tight">
+                            ₹0
+                        </div>
+                    </div>
+                </div>
+
+                <div class="flex items-center gap-2 bg-[#25D366] hover:bg-[#20bd5a] text-obsidian-950 font-extrabold text-xs sm:text-sm px-4 py-2.5 rounded-xl shadow-md transition">
+                    <span>Review & Order</span>
+                    <i class="fa-solid fa-arrow-right"></i>
+                </div>
+            </button>
+        </div>
+    </div>
+
+    <!-- CART DRAWER & WHATSAPP ORDER MODAL -->
+    <div id="cart-drawer" class="fixed inset-0 z-50 hidden">
+        <div onclick="closeCartDrawer()" class="absolute inset-0 bg-black/75 backdrop-blur-sm"></div>
+        
+        <div class="absolute inset-x-0 bottom-0 sm:inset-0 sm:flex sm:items-center sm:justify-center pointer-events-none">
+            <div class="bg-obsidian-900 border border-gold-500/40 w-full sm:max-w-lg sm:rounded-3xl rounded-t-3xl max-h-[90vh] flex flex-col shadow-2xl pointer-events-auto overflow-hidden">
+                
+                <!-- Drawer Header -->
+                <div class="px-5 py-4 border-b border-gold-600/20 flex items-center justify-between bg-obsidian-950">
+                    <div>
+                        <h2 class="font-serif font-bold text-xl text-gold-400">Your Table Order</h2>
+                        <p class="text-xs text-stone-400">Sai Restaurant • Direct Kitchen WhatsApp</p>
+                    </div>
+                    <button onclick="closeCartDrawer()" class="w-9 h-9 rounded-full bg-obsidian-800 hover:bg-obsidian-700 text-stone-300 flex items-center justify-center transition">
+                        <i class="fa-solid fa-xmark"></i>
+                    </button>
+                </div>
+
+                <!-- Drawer Body -->
+                <div class="p-5 overflow-y-auto flex-1 space-y-5">
+                    
+                    <!-- Table Confirmation Card -->
+                    <div class="bg-obsidian-850 border border-gold-500/35 rounded-2xl p-3.5 flex items-center justify-between">
+                        <div class="flex items-center gap-3">
+                            <div class="w-10 h-10 rounded-xl bg-gold-500/15 border border-gold-500/30 text-gold-400 flex items-center justify-center">
+                                <i class="fa-solid fa-chair"></i>
+                            </div>
+                            <div>
+                                <div class="text-[11px] uppercase tracking-wider text-stone-400 font-semibold">Delivering To</div>
+                                <div id="drawer-table-title" class="font-serif font-bold text-base text-gold-300">Table 1</div>
+                            </div>
+                        </div>
+                        <button onclick="changeTableFromDrawer()" class="text-xs font-bold text-obsidian-950 bg-gold-500 hover:bg-gold-400 px-3 py-1.5 rounded-xl transition">
+                            Change Table
+                        </button>
+                    </div>
+
+                    <!-- Ordered Items List -->
+                    <div>
+                        <div class="flex items-center justify-between mb-2">
+                            <span class="text-xs font-bold uppercase tracking-wider text-stone-400">Order Summary</span>
+                            <button onclick="clearEntireCart()" class="text-xs text-red-400 hover:underline font-medium">Clear All</button>
+                        </div>
+                        <div id="drawer-items-list" class="divide-y divide-gold-600/15 border border-gold-600/20 rounded-2xl px-3.5 bg-obsidian-850/70">
+                            <!-- Items injected via JS -->
+                        </div>
+                    </div>
+
+                    <!-- Kitchen Cooking Instructions -->
+                    <div>
+                        <label for="kitchen-notes" class="block text-xs font-bold uppercase tracking-wider text-stone-400 mb-2">
+                            Kitchen Instructions (Optional)
+                        </label>
+                        <div class="flex flex-wrap gap-1.5 mb-2">
+                            <button type="button" onclick="appendQuickNote('Less spicy')" class="text-[11px] px-2.5 py-1 rounded-lg bg-obsidian-800 border border-gold-600/20 text-stone-300 hover:border-gold-500 transition">+ Less spicy</button>
+                            <button type="button" onclick="appendQuickNote('Extra raita')" class="text-[11px] px-2.5 py-1 rounded-lg bg-obsidian-800 border border-gold-600/20 text-stone-300 hover:border-gold-500 transition">+ Extra raita</button>
+                            <button type="button" onclick="appendQuickNote('Serve starters first')" class="text-[11px] px-2.5 py-1 rounded-lg bg-obsidian-800 border border-gold-600/20 text-stone-300 hover:border-gold-500 transition">+ Serve starters first</button>
+                        </div>
+                        <textarea id="kitchen-notes" rows="2" placeholder="Any special request for the chef..." 
+                            class="w-full rounded-2xl bg-obsidian-850 border border-gold-600/25 p-3 text-sm text-stone-100 placeholder-stone-500 focus:border-gold-500 focus:outline-none"></textarea>
+                    </div>
+
+                    <!-- Grand Total Box -->
+                    <div class="bg-obsidian-950 rounded-2xl p-4 border border-gold-500/30 space-y-2 text-sm">
+                        <div class="flex justify-between text-stone-400">
+                            <span>Items Subtotal</span>
+                            <span id="drawer-subtotal" class="font-semibold text-stone-200">₹0</span>
+                        </div>
+                        <div class="border-t border-gold-600/20 pt-2 flex justify-between items-center font-serif font-bold text-base">
+                            <span class="text-stone-100">Grand Total</span>
+                            <span id="drawer-grand-total" class="text-xl text-gold-400">₹0</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Send Order on WhatsApp CTA -->
+                <div class="p-4 bg-obsidian-950 border-t border-gold-600/20">
+                    <button onclick="sendOrderToWhatsApp()" class="w-full bg-[#25D366] hover:bg-[#20bd5a] text-obsidian-950 font-extrabold py-3.5 px-5 rounded-2xl shadow-lg shadow-emerald-500/20 flex items-center justify-center gap-2.5 text-base transition active:scale-[0.99]">
+                        <i class="fa-brands fa-whatsapp text-2xl"></i>
+                        <span>Send Order on WhatsApp</span>
+                    </button>
+                    <p class="text-[11px] text-center text-stone-400 mt-2">
+                        Sends formatted table order to Sai Restaurant (+91 73825 83601)
+                    </p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- OWNER STUDIO MODAL: 17-TABLE QR SUITE & LIVE MENU EDITOR -->
+    <div id="owner-studio-modal" class="fixed inset-0 z-50 hidden">
+        <div onclick="closeOwnerStudio()" class="absolute inset-0 bg-black/80 backdrop-blur-sm"></div>
+        
+        <div class="absolute inset-0 sm:p-5 flex items-center justify-center pointer-events-none">
+            <div class="bg-obsidian-900 border border-gold-500/40 w-full h-full sm:h-auto sm:max-h-[92vh] sm:max-w-5xl sm:rounded-3xl flex flex-col shadow-2xl pointer-events-auto overflow-hidden">
+                
+                <!-- Studio Header -->
+                <div class="px-5 py-4 bg-obsidian-950 border-b border-gold-600/25 flex items-center justify-between">
+                    <div class="flex items-center gap-3">
+                        <div class="w-9 h-9 rounded-xl bg-gold-500 text-obsidian-950 flex items-center justify-center font-bold">
+                            <i class="fa-solid fa-crown"></i>
+                        </div>
+                        <div>
+                            <h2 class="font-serif font-bold text-lg sm:text-xl text-gold-400">Sai Restaurant — Owner Studio</h2>
+                            <p class="text-xs text-stone-400">17-Table QR Code Generator & Live Menu Manager</p>
+                        </div>
+                    </div>
+                    <button onclick="closeOwnerStudio()" class="w-9 h-9 rounded-full bg-obsidian-800 hover:bg-obsidian-700 text-stone-300 flex items-center justify-center transition">
+                        <i class="fa-solid fa-xmark"></i>
+                    </button>
+                </div>
+
+                <!-- Studio Navigation Tabs -->
+                <div class="flex border-b border-gold-600/20 bg-obsidian-950/60 px-5 pt-2 gap-3">
+                    <button onclick="switchStudioTab('qr')" id="studio-tab-qr" class="px-4 py-2.5 text-xs sm:text-sm font-bold border-b-2 border-gold-500 text-gold-400 transition">
+                        <i class="fa-solid fa-qrcode mr-1.5"></i> 17 Table QR Codes
+                    </button>
+                    <button onclick="switchStudioTab('menu')" id="studio-tab-menu" class="px-4 py-2.5 text-xs sm:text-sm font-semibold border-b-2 border-transparent text-stone-400 hover:text-stone-200 transition">
+                        <i class="fa-solid fa-pen-to-square mr-1.5"></i> Edit Menu & Prices
+                    </button>
+                </div>
+
+                <!-- Studio Content Body -->
+                <div class="p-5 overflow-y-auto flex-1 space-y-5">
+                    
+                    <!-- TAB 1: ALL 17 TABLE QR CODES -->
+                    <div id="studio-panel-qr" class="space-y-5">
+                        
+                        <!-- Base URL & Print Action Bar -->
+                        <div class="bg-obsidian-850 border border-gold-500/30 rounded-2xl p-4 flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+                            <div class="flex-1 space-y-1.5">
+                                <label for="qr-base-url" class="block text-xs font-bold uppercase tracking-wider text-gold-400">
+                                    Menu Website Base URL (Auto-detected)
+                                </label>
+                                <div class="flex flex-col sm:flex-row gap-2">
+                                    <input type="url" id="qr-base-url" placeholder="https://your-sai-restaurant-menu.netlify.app" 
+                                        class="flex-1 bg-obsidian-950 border border-gold-600/30 rounded-xl px-3 py-2 text-xs sm:text-sm text-stone-100 focus:border-gold-500 focus:outline-none">
+                                    <button onclick="renderAll17QRCodes()" class="px-4 py-2 rounded-xl bg-obsidian-700 hover:bg-obsidian-600 text-gold-300 font-bold text-xs transition whitespace-nowrap">
+                                        Update All 17 QRs
+                                    </button>
+                                </div>
+                                <p class="text-[11px] text-stone-400">
+                                    Each QR appends <code class="text-gold-400">?table=1</code> through <code class="text-gold-400">?table=17</code> so orders automatically include the table number.
+                                </p>
+                            </div>
+
+                            <div class="flex items-center gap-2.5 flex-shrink-0">
+                                <button onclick="window.print()" class="w-full sm:w-auto bg-gradient-to-r from-gold-500 to-gold-600 hover:from-gold-400 hover:to-gold-500 text-obsidian-950 font-extrabold px-5 py-3 rounded-xl shadow-lg shadow-gold-500/15 flex items-center justify-center gap-2 text-xs sm:text-sm transition">
+                                    <i class="fa-solid fa-print"></i>
+                                    <span>Print All 17 Table QR Cards</span>
+                                </button>
+                            </div>
+                        </div>
+
+                        <!-- 17-Table QR Grid (Printable on A4) -->
+                        <div id="qr-print-grid" class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4">
+                            <!-- 17 Individual QR Cards generated by JS -->
+                        </div>
+                    </div>
+
+                    <!-- TAB 2: ADD / EDIT / DELETE MENU ITEMS -->
+                    <div id="studio-panel-menu" class="hidden space-y-6">
+                        
+                        <!-- Add New Item Card -->
+                        <div class="bg-obsidian-850 border border-gold-500/25 rounded-2xl p-4">
+                            <h3 class="font-serif font-bold text-base text-gold-400 mb-3">Add New Dish to Menu</h3>
+                            <form onsubmit="handleAddMenuItem(event)" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
+                                <input type="text" id="add-item-name" required placeholder="Dish Name (e.g., Paneer Tikka)" 
+                                    class="bg-obsidian-950 border border-gold-600/25 rounded-xl px-3 py-2 text-sm text-stone-100 focus:border-gold-500 focus:outline-none">
+                                
+                                <input type="number" id="add-item-price" required min="1" placeholder="Price in ₹ (e.g., 180)" 
+                                    class="bg-obsidian-950 border border-gold-600/25 rounded-xl px-3 py-2 text-sm text-stone-100 focus:border-gold-500 focus:outline-none">
+
+                                <select id="add-item-category" class="bg-obsidian-950 border border-gold-600/25 rounded-xl px-3 py-2 text-sm text-stone-100 focus:border-gold-500 focus:outline-none">
+                                    <option value="Starters">1. Starters</option>
+                                    <option value="Main Course">2. Main Course</option>
+                                    <option value="Drinks">3. Drinks</option>
+                                    <option value="Ice Creams">4. Ice Creams</option>
+                                    <option value="Deserts">5. Deserts</option>
+                                    <option value="Mocktails">6. Mocktails</option>
+                                </select>
+
+                                <div class="flex gap-2">
+                                    <select id="add-item-type" class="flex-1 bg-obsidian-950 border border-gold-600/25 rounded-xl px-3 py-2 text-sm text-stone-100 focus:border-gold-500 focus:outline-none">
+                                        <option value="veg">Veg</option>
+                                        <option value="nonveg">Non-Veg</option>
+                                    </select>
+                                    <button type="submit" class="bg-gold-500 hover:bg-gold-400 text-obsidian-950 font-bold px-4 py-2 rounded-xl text-sm transition">
+                                        + Add
+                                    </button>
+                                </div>
+                            </form>
+                        </div>
+
+                        <!-- Existing Items Quick Price Editor & Delete -->
+                        <div class="bg-obsidian-850 border border-gold-500/25 rounded-2xl p-4">
+                            <div class="flex items-center justify-between mb-3">
+                                <h3 class="font-serif font-bold text-base text-stone-100">
+                                    Manage Menu Items (<span id="studio-total-items">0</span>)
+                                </h3>
+                                <button onclick="resetMenuToOriginal()" class="text-xs text-red-400 hover:underline font-semibold">
+                                    Reset to Original Sai Restaurant Card
+                                </button>
+                            </div>
+                            <div id="studio-menu-list" class="divide-y divide-gold-600/15 max-h-96 overflow-y-auto pr-1">
+                                <!-- Editable rows populated by JS -->
+                            </div>
+                        </div>
+                    </div>
+
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- TOAST FEEDBACK -->
+    <div id="toast-banner" class="fixed top-20 left-1/2 -translate-x-1/2 z-50 bg-obsidian-850 border border-gold-500 text-gold-300 text-xs font-bold px-4 py-2.5 rounded-full shadow-xl opacity-0 pointer-events-none transition-opacity duration-300 flex items-center gap-2">
+        <i class="fa-solid fa-circle-check text-gold-400"></i>
+        <span id="toast-text">Updated</span>
+    </div>
+
+    <script>
+        // =========================================================================
+        // 1. CONFIGURATION & SAI RESTAURANT MENU DATA (EXACT CATEGORY SEQUENCE)
+        // =========================================================================
+        const WHATSAPP_NUMBER = "917382583601"; // +91 7382583601
+        const TOTAL_TABLES = 17;
+        const STORAGE_KEY_MENU = "sai_restaurant_menu_v2";
+
+        // Exact Category Sequence Requested:
+        // 1) Starters -> 2) Main Course -> 3) Drinks -> 4) Ice Creams -> 5) Deserts -> 6) Mocktails
+        const CATEGORY_ORDER = [
+            { id: "Starters", label: "Starters", subtitle: "Quick Bites, Burgers, Sandwiches, Dosas & Pizzas", icon: "fa-burger" },
+            { id: "Main Course", label: "Main Course", subtitle: "Authentic Veg & Non-Veg Biryanis, Curries & Fried Rice", icon: "fa-bowl-rice" },
+            { id: "Drinks", label: "Drinks", subtitle: "Refreshing Beverages, Tea, Coffee & Milkshakes", icon: "fa-mug-hot" },
+            { id: "Ice Creams", label: "Ice Creams", subtitle: "Chilled Classic Scoops", icon: "fa-ice-cream" },
+            { id: "Deserts", label: "Deserts", subtitle: "Traditional Indian Sweets & Sundaes", icon: "fa-cake-candles" },
+            { id: "Mocktails", label: "Mocktails", subtitle: "Zesty Coolers, Sodas & Iced Teas", icon: "fa-martini-glass-citrus" }
+        ];
+
+        const INITIAL_SAI_MENU = [
+            // 1) STARTERS (Quick Bites & Tiffins)
+            { id: "st-1", name: "Veg Burger", category: "Starters", price: 120, type: "veg", badge: "Popular" },
+            { id: "st-2", name: "Veg Sandwich", category: "Starters", price: 100, type: "veg" },
+            { id: "st-3", name: "Chicken Burger", category: "Starters", price: 160, type: "nonveg", badge: "Chef's Pick" },
+            { id: "st-4", name: "Chicken Sandwich", category: "Starters", price: 140, type: "nonveg" },
+            { id: "st-5", name: "Fish Fry", category: "Starters", price: 200, type: "nonveg", badge: "Crispy" },
+            { id: "st-6", name: "Masala Dosa", category: "Starters", price: 110, type: "veg", badge: "Classic" },
+            { id: "st-7", name: "Plain Dosa", category: "Starters", price: 80, type: "veg" },
+            { id: "st-8", name: "Egg Dosa", category: "Starters", price: 120, type: "nonveg" },
+            { id: "st-9", name: "Paneer Pizza", category: "Starters", price: 180, type: "veg" },
+            { id: "st-10", name: "Chicken Pizza", category: "Starters", price: 240, type: "nonveg", badge: "Bestseller" },
+
+            // 2) MAIN COURSE (Veg & Non-Veg Specials)
+            { id: "mc-1", name: "Veg Biryani", category: "Main Course", price: 140, type: "veg", badge: "Veg Special" },
+            { id: "mc-2", name: "Paneer Butter Masala", category: "Main Course", price: 160, type: "veg", badge: "Bestseller" },
+            { id: "mc-3", name: "Mix Veg Curry", category: "Main Course", price: 130, type: "veg" },
+            { id: "mc-4", name: "Dal Tadka", category: "Main Course", price: 110, type: "veg" },
+            { id: "mc-5", name: "Veg Fried Rice", category: "Main Course", price: 120, type: "veg" },
+            { id: "mc-6", name: "Chicken Biryani", category: "Main Course", price: 200, type: "nonveg", badge: "House Special" },
+            { id: "mc-7", name: "Chicken Curry", category: "Main Course", price: 190, type: "nonveg" },
+            { id: "mc-8", name: "Butter Chicken", category: "Main Course", price: 230, type: "nonveg", badge: "Must Try" },
+            { id: "mc-9", name: "Egg Curry", category: "Main Course", price: 150, type: "nonveg" },
+            { id: "mc-10", name: "Chicken Fried Rice", category: "Main Course", price: 200, type: "nonveg" },
+
+            // 3) DRINKS
+            { id: "dr-1", name: "Water Bottle", category: "Drinks", price: 20, type: "veg" },
+            { id: "dr-2", name: "Soft Drinks", category: "Drinks", price: 40, type: "veg" },
+            { id: "dr-3", name: "Tea", category: "Drinks", price: 30, type: "veg" },
+            { id: "dr-4", name: "Masala Tea", category: "Drinks", price: 40, type: "veg", badge: "Aromatic" },
+            { id: "dr-5", name: "Hot Coffee", category: "Drinks", price: 70, type: "veg" },
+            { id: "dr-6", name: "Cold Coffee", category: "Drinks", price: 90, type: "veg", badge: "Chilled" },
+            { id: "dr-7", name: "Milkshake", category: "Drinks", price: 80, type: "veg" },
+
+            // 4) ICE CREAMS
+            { id: "ic-1", name: "Vanilla Ice Cream", category: "Ice Creams", price: 60, type: "veg" },
+            { id: "ic-2", name: "Chocolate Ice Cream", category: "Ice Creams", price: 60, type: "veg", badge: "Popular" },
+            { id: "ic-3", name: "Strawberry Ice Cream", category: "Ice Creams", price: 60, type: "veg" },
+            { id: "ic-4", name: "Butter Scotch Ice Cream", category: "Ice Creams", price: 70, type: "veg", badge: "Crunchy" },
+            { id: "ic-5", name: "Mixed Fruit Ice Cream", category: "Ice Creams", price: 70, type: "veg" },
+
+            // 5) DESERTS
+            { id: "ds-1", name: "Gulab Jamun", category: "Deserts", price: 70, type: "veg", badge: "Warm & Sweet" },
+            { id: "ds-2", name: "Rasmalai", category: "Deserts", price: 80, type: "veg", badge: "Royal" },
+            { id: "ds-3", name: "Ice Cream Sundae", category: "Deserts", price: 90, type: "veg" },
+            { id: "ds-4", name: "Brownie with Ice Cream", category: "Deserts", price: 120, type: "veg", badge: "Bestseller" },
+            { id: "ds-5", name: "Fruit Custard", category: "Deserts", price: 80, type: "veg" },
+
+            // 6) MOCKTAILS
+            { id: "mk-1", name: "Fresh Lime Soda", category: "Mocktails", price: 50, type: "veg", badge: "Refreshing" },
+            { id: "mk-2", name: "Masala Soda", category: "Mocktails", price: 60, type: "veg", badge: "Tangy" },
+            { id: "mk-3", name: "Iced Tea", category: "Mocktails", price: 50, type: "veg" }
+        ];
+
+        // =========================================================================
+        // 2. APPLICATION STATE
+        // =========================================================================
+        let menuItems = [];
+        let currentTable = 1;
+        let activeCategoryTab = "All";
+        let vegOnly = false;
+        let searchTerm = "";
+        let cart = {}; // { itemId: quantity }
+
+        // =========================================================================
+        // 3. INITIALIZATION
+        // =========================================================================
+        window.addEventListener("DOMContentLoaded", () => {
+            loadMenuFromStorage();
+            setupTableDetection();
+            renderCategoryNavigation();
+            renderMenuSections();
+            syncCartDisplay();
+        });
+
+        function loadMenuFromStorage() {
+            try {
+                const saved = localStorage.getItem(STORAGE_KEY_MENU);
+                if (saved) {
+                    const parsed = JSON.parse(saved);
+                    if (Array.isArray(parsed) && parsed.length > 0) {
+                        menuItems = parsed;
+                        return;
+                    }
+                }
+            } catch (err) {
+                console.error("Error reading saved menu:", err);
+            }
+            menuItems = JSON.parse(JSON.stringify(INITIAL_SAI_MENU));
+        }
+
+        function persistMenuToStorage() {
+            try {
+                localStorage.setItem(STORAGE_KEY_MENU, JSON.stringify(menuItems));
+            } catch (err) {
+                console.error("Error saving menu:", err);
+            }
+        }
+
+        // =========================================================================
+        // 4. TABLE DETECTION (?table=1 to ?table=17)
+        // =========================================================================
+        function setupTableDetection() {
+            const selector = document.getElementById("table-selector");
+            selector.innerHTML = "";
+
+            for (let t = 1; t <= TOTAL_TABLES; t++) {
+                const option = document.createElement("option");
+                option.value = t;
+                option.textContent = `Table #${t}`;
+                option.className = "bg-obsidian-900 text-gold-300";
+                selector.appendChild(option);
+            }
+
+            const params = new URLSearchParams(window.location.search);
+            const tableParam = parseInt(params.get("table"), 10);
+
+            if (!isNaN(tableParam) && tableParam >= 1 && tableParam <= TOTAL_TABLES) {
+                currentTable = tableParam;
+                selector.value = currentTable;
+                document.getElementById("table-lock-icon").classList.remove("hidden");
+            } else {
+                currentTable = 1;
+                selector.value = 1;
+                document.getElementById("table-verify-banner").classList.remove("hidden");
+            }
+
+            updateTableLabels();
+
+            selector.addEventListener("change", (e) => {
+                currentTable = parseInt(e.target.value, 10);
+                updateTableLabels();
+                document.getElementById("table-verify-banner").classList.add("hidden");
+                showToast(`Selected Table #${currentTable}`);
+            });
+        }
+
+        function updateTableLabels() {
+            document.getElementById("hero-table-num").textContent = currentTable;
+            document.getElementById("cart-bar-table").textContent = `Table #${currentTable}`;
+            document.getElementById("drawer-table-title").textContent = `Table #${currentTable}`;
+        }
+
+        function changeTableFromDrawer() {
+            closeCartDrawer();
+            const selector = document.getElementById("table-selector");
+            selector.focus();
+            window.scrollTo({ top: 0, behavior: "smooth" });
+        }
+
+        // =========================================================================
+        // 5. SEARCH, VEG FILTER & CATEGORY TABS
+        // =========================================================================
+        const searchInput = document.getElementById("search-input");
+        const clearSearchBtn = document.getElementById("clear-search-btn");
+
+        searchInput.addEventListener("input", (e) => {
+            searchTerm = e.target.value.toLowerCase().trim();
+            clearSearchBtn.classList.toggle("hidden", searchTerm.length === 0);
+            renderMenuSections();
+        });
+
+        function clearSearch() {
+            searchInput.value = "";
+            searchTerm = "";
+            clearSearchBtn.classList.add("hidden");
+            renderMenuSections();
+        }
+
+        function toggleVegOnly() {
+            vegOnly = !vegOnly;
+            const btn = document.getElementById("veg-only-btn");
+            const dot = document.getElementById("veg-switch-dot");
+
+            if (vegOnly) {
+                btn.classList.add("border-emerald-500", "bg-emerald-950/40", "text-emerald-300");
+                dot.classList.remove("bg-stone-600");
+                dot.classList.add("bg-emerald-400");
+            } else {
+                btn.classList.remove("border-emerald-500", "bg-emerald-950/40", "text-emerald-300");
+                dot.classList.remove("bg-emerald-400");
+                dot.classList.add("bg-stone-600");
+            }
+            renderMenuSections();
+        }
+
+        function resetFilters() {
+            clearSearch();
+            if (vegOnly) toggleVegOnly();
+            selectCategoryTab("All");
+        }
+
+        function renderCategoryNavigation() {
+            const nav = document.getElementById("category-nav");
+            nav.innerHTML = "";
+
+            const tabs = [{ id: "All", label: "All Menu", icon: "fa-sparkles" }, ...CATEGORY_ORDER];
+
+            tabs.forEach(tab => {
+                const isActive = activeCategoryTab === tab.id;
+                const btn = document.createElement("button");
+                btn.onclick = () => selectCategoryTab(tab.id);
+                btn.className = isActive
+                    ? "px-3.5 py-1.5 rounded-full text-xs font-bold bg-gradient-to-r from-gold-500 to-gold-600 text-obsidian-950 shadow-sm shadow-gold-500/20 whitespace-nowrap flex items-center gap-1.5 transition"
+                    : "px-3.5 py-1.5 rounded-full text-xs font-semibold bg-obsidian-850 border border-gold-600/20 text-stone-300 hover:border-gold-500/40 hover:text-gold-300 whitespace-nowrap flex items-center gap-1.5 transition";
+                
+                btn.innerHTML = `<i class="fa-solid ${tab.icon} text-[11px]"></i><span>${tab.label}</span>`;
+                nav.appendChild(btn);
+            });
+        }
+
+        function selectCategoryTab(catId) {
+            activeCategoryTab = catId;
+            renderCategoryNavigation();
+            renderMenuSections();
+        }
+
+        // =========================================================================
+        // 6. MENU RENDERING (IN EXACT CATEGORY ORDER)
+        // =========================================================================
+        function renderMenuSections() {
+            const container = document.getElementById("menu-sections-container");
+            const emptyState = document.getElementById("empty-filter-state");
+            container.innerHTML = "";
+
+            // Filter items
+            const matchingItems = menuItems.filter(item => {
+                const matchesCategory = activeCategoryTab === "All" || item.category === activeCategoryTab;
+                const matchesVeg = !vegOnly || item.type === "veg";
+                const matchesQuery = !searchTerm || 
+                    item.name.toLowerCase().includes(searchTerm) || 
+                    item.category.toLowerCase().includes(searchTerm);
+                return matchesCategory && matchesVeg && matchesQuery;
+            });
+
+            if (matchingItems.length === 0) {
+                emptyState.classList.remove("hidden");
+                return;
+            } else {
+                emptyState.classList.add("hidden");
+            }
+
+            // Iterate strictly in CATEGORY_ORDER
+            const sectionsToDisplay = activeCategoryTab === "All"
+                ? CATEGORY_ORDER
+                : CATEGORY_ORDER.filter(c => c.id === activeCategoryTab);
+
+            sectionsToDisplay.forEach((catObj, index) => {
+                const catItems = matchingItems.filter(i => i.category === catObj.id);
+                if (catItems.length === 0) return;
+
+                const section = document.createElement("section");
+                section.className = "space-y-3.5";
+
+                // Ornamental Category Header
+                section.innerHTML = `
+                    <div class="flex items-end justify-between border-b border-gold-600/25 pb-2">
+                        <div>
+                            <div class="flex items-center gap-2">
+                                <span class="w-7 h-7 rounded-lg bg-gold-500/15 border border-gold-500/30 text-gold-400 flex items-center justify-center text-xs">
+                                    <i class="fa-solid ${catObj.icon}"></i>
+                                </span>
+                                <h2 class="font-serif font-extrabold text-xl sm:text-2xl text-gold-400 tracking-wide">
+                                    ${catObj.label}
+                                </h2>
+                            </div>
+                            <p class="text-[11px] sm:text-xs text-stone-400 mt-0.5 ml-9">${catObj.subtitle}</p>
+                        </div>
+                        <span class="text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-obsidian-850 border border-gold-600/20 text-gold-300/80">
+                            ${catItems.length} items
+                        </span>
+                    </div>
+                `;
+
+                // Items Grid
+                const grid = document.createElement("div");
+                grid.className = "grid grid-cols-1 sm:grid-cols-2 gap-3";
+
+                catItems.forEach(item => {
+                    const qty = cart[item.id] || 0;
+                    const fssaiClass = item.type === "veg" ? "fssai-veg" : "fssai-nonveg";
+                    const tagBadge = item.badge
+                        ? `<span class="text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 rounded-md bg-gold-500/15 border border-gold-500/30 text-gold-300">${escapeHTML(item.badge)}</span>`
+                        : "";
+
+                    const card = document.createElement("div");
+                    card.className = "gold-card rounded-2xl p-3.5 sm:p-4 flex items-center justify-between gap-3";
+
+                    card.innerHTML = `
+                        <div class="min-w-0 flex-1">
+                            <div class="flex items-center gap-2 mb-1">
+                                <span class="${fssaiClass}" title="${item.type === 'veg' ? 'Vegetarian' : 'Non-Vegetarian'}"></span>
+                                ${tagBadge}
+                            </div>
+                            <h3 class="font-sans font-bold text-stone-100 text-sm sm:text-base leading-snug truncate">
+                                ${escapeHTML(item.name)}
+                            </h3>
+                            <div class="font-serif font-extrabold text-base sm:text-lg text-gold-400 mt-1">
+                                ₹${item.price}
+                            </div>
+                        </div>
+
+                        <div class="flex-shrink-0">
+                            ${qty === 0 ? `
+                                <button onclick="changeQuantity('${item.id}', 1)" 
+                                    class="px-4 py-2 rounded-xl bg-obsidian-950 hover:bg-gold-500 text-gold-400 hover:text-obsidian-950 border border-gold-500/50 font-extrabold text-xs uppercase tracking-wider shadow-sm transition active:scale-95">
+                                    + Add
+                                </button>
+                            ` : `
+                                <div class="inline-flex items-center bg-gold-500 text-obsidian-950 rounded-xl font-extrabold shadow-md overflow-hidden">
+                                    <button onclick="changeQuantity('${item.id}', -1)" class="px-3 py-1.5 hover:bg-gold-400 text-sm transition active:bg-gold-600" aria-label="Decrease">
+                                        −
+                                    </button>
+                                    <span class="px-2.5 text-sm min-w-[26px] text-center">${qty}</span>
+                                    <button onclick="changeQuantity('${item.id}', 1)" class="px-3 py-1.5 hover:bg-gold-400 text-sm transition active:bg-gold-600" aria-label="Increase">
+                                        +
+                                    </button>
+                                </div>
+                            `}
+                        </div>
+                    `;
+                    grid.appendChild(card);
+                });
+
+                section.appendChild(grid);
+                container.appendChild(section);
+            });
+        }
+
+        // =========================================================================
+        // 7. CART OPERATIONS & WHATSAPP ORDER RECEIPT
+        // =========================================================================
+        function changeQuantity(itemId, delta) {
+            const nextQty = (cart[itemId] || 0) + delta;
+            if (nextQty <= 0) {
+                delete cart[itemId];
+            } else {
+                cart[itemId] = nextQty;
+            }
+
+            renderMenuSections();
+            syncCartDisplay();
+            if (!document.getElementById("cart-drawer").classList.contains("hidden")) {
+                renderDrawerItems();
+            }
+        }
+
+        function clearEntireCart() {
+            cart = {};
+            renderMenuSections();
+            syncCartDisplay();
+            closeCartDrawer();
+            showToast("Cart cleared");
+        }
+
+        function calculateCartTotals() {
+            let count = 0;
+            let subtotal = 0;
+            const lines = [];
+
+            Object.keys(cart).forEach(id => {
+                const qty = cart[id];
+                const dish = menuItems.find(m => m.id === id);
+                if (dish && qty > 0) {
+                    const lineTotal = dish.price * qty;
+                    count += qty;
+                    subtotal += lineTotal;
+                    lines.push({ ...dish, qty, lineTotal });
+                }
+            });
+
+            return { count, subtotal, lines };
+        }
+
+        function syncCartDisplay() {
+            const { count, subtotal } = calculateCartTotals();
+            const bar = document.getElementById("floating-cart");
+
+            document.getElementById("cart-badge-count").textContent = count;
+            document.getElementById("cart-bar-items-label").textContent = count === 1 ? "1 Item" : `${count} Items`;
+            document.getElementById("cart-bar-total").textContent = `₹${subtotal}`;
+            document.getElementById("cart-bar-table").textContent = `Table #${currentTable}`;
+
+            if (count > 0) {
+                bar.classList.remove("translate-y-full");
+            } else {
+                bar.classList.add("translate-y-full");
+            }
+        }
+
+        function openCartDrawer() {
+            const { count } = calculateCartTotals();
+            if (count === 0) return;
+
+            renderDrawerItems();
+            document.getElementById("cart-drawer").classList.remove("hidden");
+            document.body.style.overflow = "hidden";
+        }
+
+        function closeCartDrawer() {
+            document.getElementById("cart-drawer").classList.add("hidden");
+            document.body.style.overflow = "";
+        }
+
+        function renderDrawerItems() {
+            const { count, subtotal, lines } = calculateCartTotals();
+            if (count === 0) {
+                closeCartDrawer();
+                return;
+            }
+
+            document.getElementById("drawer-table-title").textContent = `Table #${currentTable}`;
+            document.getElementById("drawer-subtotal").textContent = `₹${subtotal}`;
+            document.getElementById("drawer-grand-total").textContent = `₹${subtotal}`;
+
+            const list = document.getElementById("drawer-items-list");
+            list.innerHTML = "";
+
+            lines.forEach(item => {
+                const fssaiClass = item.type === "veg" ? "fssai-veg" : "fssai-nonveg";
+                const row = document.createElement("div");
+                row.className = "py-3 flex items-center justify-between gap-3";
+                row.innerHTML = `
+                    <div class="flex items-start gap-2.5 min-w-0">
+                        <span class="${fssaiClass} mt-1"></span>
+                        <div class="truncate">
+                            <div class="font-bold text-sm text-stone-100 truncate">${escapeHTML(item.name)}</div>
+                            <div class="text-xs text-stone-400">₹${item.price} × ${item.qty} = <span class="text-gold-400 font-bold">₹${item.lineTotal}</span></div>
+                        </div>
+                    </div>
+                    <div class="inline-flex items-center bg-obsidian-950 border border-gold-500/40 rounded-xl overflow-hidden flex-shrink-0">
+                        <button onclick="changeQuantity('${item.id}', -1)" class="px-2.5 py-1 hover:bg-obsidian-800 text-stone-200 font-bold text-sm">−</button>
+                        <span class="px-2 font-bold text-xs text-gold-300">${item.qty}</span>
+                        <button onclick="changeQuantity('${item.id}', 1)" class="px-2.5 py-1 hover:bg-obsidian-800 text-gold-400 font-bold text-sm">+</button>
+                    </div>
+                `;
+                list.appendChild(row);
+            });
+        }
+
+        function appendQuickNote(text) {
+            const box = document.getElementById("kitchen-notes");
+            const current = box.value.trim();
+            if (!current) {
+                box.value = text;
+            } else if (!current.toLowerCase().includes(text.toLowerCase())) {
+                box.value = `${current}, ${text}`;
+            }
+        }
+
+        function sendOrderToWhatsApp() {
+            const { count, subtotal, lines } = calculateCartTotals();
+            if (count === 0) return;
+
+            const notes = document.getElementById("kitchen-notes").value.trim();
+            const timeStr = new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" });
+
+            let receipt = `*SAI RESTAURANT - NEW TABLE ORDER*\n`;
+            receipt += `*Good Food • Good Mood*\n`;
+            receipt += `━━━━━━━━━━━━━━━━━━━━\n`;
+            receipt += `🪑 *Table Number:* Table ${currentTable}\n`;
+            receipt += `🕒 *Order Time:* ${timeStr}\n`;
+            receipt += `━━━━━━━━━━━━━━━━━━━━\n`;
+            receipt += `*ORDERED ITEMS:*\n`;
+
+            lines.forEach((item, idx) => {
+                const icon = item.type === "veg" ? "🟢" : "🔴";
+                receipt += `${idx + 1}. ${icon} *${item.name}* × ${item.qty} = ₹${item.lineTotal}\n`;
+            });
+
+            receipt += `━━━━━━━━━━━━━━━━━━━━\n`;
+            if (notes) {
+                receipt += `📝 *Kitchen Note:* ${notes}\n`;
+                receipt += `━━━━━━━━━━━━━━━━━━━━\n`;
+            }
+            receipt += `💰 *Grand Total: ₹${subtotal}*\n`;
+            receipt += `━━━━━━━━━━━━━━━━━━━━\n`;
+            receipt += `_Ordered via Sai Restaurant QR Menu_`;
+
+            const waUrl = `https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent(receipt)}`;
+            window.open(waUrl, "_blank");
+        }
+
+        // =========================================================================
+        // 8. OWNER STUDIO: 17-TABLE QR GENERATOR & PNG DOWNLOAD + LIVE MENU EDITOR
+        // =========================================================================
+        function openOwnerStudio(defaultTab = "qr") {
+            document.getElementById("owner-studio-modal").classList.remove("hidden");
+            document.body.style.overflow = "hidden";
+
+            const baseInput = document.getElementById("qr-base-url");
+            if (!baseInput.value) {
+                baseInput.value = window.location.href.split("?")[0];
+            }
+
+            switchStudioTab(defaultTab);
+            renderAll17QRCodes();
+            renderStudioMenuList();
+        }
+
+        function closeOwnerStudio() {
+            document.getElementById("owner-studio-modal").classList.add("hidden");
+            document.body.style.overflow = "";
+        }
+
+        function switchStudioTab(tab) {
+            const qrPanel = document.getElementById("studio-panel-qr");
+            const menuPanel = document.getElementById("studio-panel-menu");
+            const qrBtn = document.getElementById("studio-tab-qr");
+            const menuBtn = document.getElementById("studio-tab-menu");
+
+            if (tab === "qr") {
+                qrPanel.classList.remove("hidden");
+                menuPanel.classList.add("hidden");
+                qrBtn.className = "px-4 py-2.5 text-xs sm:text-sm font-bold border-b-2 border-gold-500 text-gold-400 transition";
+                menuBtn.className = "px-4 py-2.5 text-xs sm:text-sm font-semibold border-b-2 border-transparent text-stone-400 hover:text-stone-200 transition";
+            } else {
+                qrPanel.classList.add("hidden");
+                menuPanel.classList.remove("hidden");
+                menuBtn.className = "px-4 py-2.5 text-xs sm:text-sm font-bold border-b-2 border-gold-500 text-gold-400 transition";
+                qrBtn.className = "px-4 py-2.5 text-xs sm:text-sm font-semibold border-b-2 border-transparent text-stone-400 hover:text-stone-200 transition";
+            }
+        }
+
+        function renderAll17QRCodes() {
+            const grid = document.getElementById("qr-print-grid");
+            let baseUrl = document.getElementById("qr-base-url").value.trim();
+            if (!baseUrl) {
+                baseUrl = window.location.href.split("?")[0];
+            }
+            baseUrl = baseUrl.replace(/\/$/, "");
+
+            grid.innerHTML = "";
+
+            for (let tableNum = 1; tableNum <= TOTAL_TABLES; tableNum++) {
+                const joiner = baseUrl.includes("?") ? "&" : "?";
+                const tableUrl = `${baseUrl}${joiner}table=${tableNum}`;
+                const qrHolderId = `sai-qr-table-${tableNum}`;
+
+                const card = document.createElement("div");
+                card.className = "qr-table-card bg-white text-obsidian-950 border-2 border-gold-600 rounded-2xl p-4 flex flex-col items-center text-center shadow-lg";
+
+                card.innerHTML = `
+                    <div class="text-[11px] font-serif font-extrabold uppercase tracking-widest text-gold-700">
+                        Sai Restaurant
+                    </div>
+                    <div class="text-[9px] font-semibold uppercase tracking-wider text-stone-500 mb-1">
+                        Good Food • Good Mood
+                    </div>
+                    <div class="w-full py-1 px-3 rounded-lg bg-obsidian-950 text-gold-400 font-display font-extrabold text-lg tracking-wider mb-3">
+                        TABLE ${tableNum}
+                    </div>
+                    <div id="${qrHolderId}" class="p-2 bg-white border border-stone-200 rounded-xl mb-2.5 flex items-center justify-center"></div>
+                    <div class="text-xs font-extrabold text-obsidian-950">Scan to Order</div>
+                    <div class="text-[10px] text-stone-500 mb-3">Instant WhatsApp Menu</div>
+                    <button onclick="downloadTableQRPng(${tableNum})" class="no-print-in-card w-full py-1.5 px-3 rounded-xl bg-obsidian-900 hover:bg-obsidian-800 text-gold-400 font-bold text-[11px] flex items-center justify-center gap-1.5 transition">
+                        <i class="fa-solid fa-download"></i>
+                        <span>Download Table ${tableNum} PNG</span>
+                    </button>
+                `;
+
+                grid.appendChild(card);
+
+                new QRCode(document.getElementById(qrHolderId), {
+                    text: tableUrl,
+                    width: 145,
+                    height: 145,
+                    colorDark: "#0f0d0c",
+                    colorLight: "#ffffff",
+                    correctLevel: QRCode.CorrectLevel.H
+                });
+            }
+        }
+
+        // Generates a clean, high-resolution printable PNG tent card for any single table (1-17)
+        function downloadTableQRPng(tableNum) {
+            const qrHolder = document.getElementById(`sai-qr-table-${tableNum}`);
+            const sourceCanvas = qrHolder.querySelector("canvas");
+            const sourceImg = qrHolder.querySelector("img");
+
+            const exportCanvas = document.createElement("canvas");
+            const width = 600;
+            const height = 760;
+            exportCanvas.width = width;
+            exportCanvas.height = height;
+            const ctx = exportCanvas.getContext("2d");
+
+            // Background
+            ctx.fillStyle = "#0f0d0c";
+            ctx.fillRect(0, 0, width, height);
+
+            // Outer Gold Border
+            ctx.strokeStyle = "#f5b915";
+            ctx.lineWidth = 10;
+            ctx.strokeRect(24, 24, width - 48, height - 48);
+
+            // Restaurant Name
+            ctx.fillStyle = "#f5b915";
+            ctx.font = "bold 42px Georgia, serif";
+            ctx.textAlign = "center";
+            ctx.fillText("Sai Restaurant", width / 2, 105);
+
+            // Tagline
+            ctx.fillStyle = "#e7e5e4";
+            ctx.font = "600 20px sans-serif";
+            ctx.fillText("Good Food  •  Good Mood", width / 2, 142);
+
+            // Table Pill Banner
+            ctx.fillStyle = "#f5b915";
+            ctx.fillRect(130, 172, width - 260, 64);
+            ctx.fillStyle = "#0f0d0c";
+            ctx.font = "900 36px sans-serif";
+            ctx.fillText(`TABLE ${tableNum}`, width / 2, 217);
+
+            // White QR Frame
+            const qrSize = 330;
+            const qrX = (width - qrSize) / 2;
+            const qrY = 270;
+            ctx.fillStyle = "#ffffff";
+            ctx.fillRect(qrX - 18, qrY - 18, qrSize + 36, qrSize + 36);
+
+            if (sourceCanvas) {
+                ctx.drawImage(sourceCanvas, qrX, qrY, qrSize, qrSize);
+            } else if (sourceImg) {
+                ctx.drawImage(sourceImg, qrX, qrY, qrSize, qrSize);
+            }
+
+            // Footer Call to Action
+            ctx.fillStyle = "#f5b915";
+            ctx.font = "bold 30px sans-serif";
+            ctx.fillText("SCAN TO ORDER", width / 2, 668);
+
+            ctx.fillStyle = "#a8a29e";
+            ctx.font = "500 20px sans-serif";
+            ctx.fillText("View Digital Menu & Order via WhatsApp", width / 2, 704);
+
+            // Trigger Download
+            const link = document.createElement("a");
+            link.download = `Sai-Restaurant-Table-${tableNum}-QR.png`;
+            link.href = exportCanvas.toDataURL("image/png");
+            link.click();
+
+            showToast(`Downloaded Table ${tableNum} QR PNG`);
+        }
+
+        // =========================================================================
+        // 9. LIVE MENU EDITOR (ADD / UPDATE PRICE / DELETE)
+        // =========================================================================
+        function handleAddMenuItem(e) {
+            e.preventDefault();
+            const name = document.getElementById("add-item-name").value.trim();
+            const price = parseInt(document.getElementById("add-item-price").value, 10);
+            const category = document.getElementById("add-item-category").value;
+            const type = document.getElementById("add-item-type").value;
+
+            if (!name || isNaN(price) || price <= 0) return;
+
+            menuItems.push({
+                id: "item-" + Date.now(),
+                name,
+                category,
+                price,
+                type
+            });
+
+            persistMenuToStorage();
+            document.getElementById("add-item-name").value = "";
+            document.getElementById("add-item-price").value = "";
+
+            renderMenuSections();
+            renderStudioMenuList();
+            showToast(`Added "${name}" to ${category}`);
+        }
+
+        function updateMenuItemPrice(id, newPriceVal) {
+            const parsed = parseInt(newPriceVal, 10);
+            if (isNaN(parsed) || parsed <= 0) return;
+            const item = menuItems.find(m => m.id === id);
+            if (item) {
+                item.price = parsed;
+                persistMenuToStorage();
+                renderMenuSections();
+                syncCartDisplay();
+                showToast(`Updated ${item.name} to ₹${parsed}`);
+            }
+        }
+
+        function removeMenuItem(id) {
+            menuItems = menuItems.filter(m => m.id !== id);
+            if (cart[id]) {
+                delete cart[id];
+                syncCartDisplay();
+            }
+            persistMenuToStorage();
+            renderMenuSections();
+            renderStudioMenuList();
+            showToast("Dish removed from menu");
+        }
+
+        function resetMenuToOriginal() {
+            menuItems = JSON.parse(JSON.stringify(INITIAL_SAI_MENU));
+            persistMenuToStorage();
+            renderMenuSections();
+            renderStudioMenuList();
+            showToast("Restored original Sai Restaurant menu");
+        }
+
+        function renderStudioMenuList() {
+            const list = document.getElementById("studio-menu-list");
+            document.getElementById("studio-total-items").textContent = menuItems.length;
+            list.innerHTML = "";
+
+            menuItems.forEach(item => {
+                const fssaiClass = item.type === "veg" ? "fssai-veg" : "fssai-nonveg";
+                const row = document.createElement("div");
+                row.className = "py-2.5 flex items-center justify-between gap-3";
+                row.innerHTML = `
+                    <div class="flex items-center gap-2.5 min-w-0 flex-1">
+                        <span class="${fssaiClass}"></span>
+                        <div class="truncate">
+                            <div class="font-bold text-sm text-stone-100 truncate">${escapeHTML(item.name)}</div>
+                            <div class="text-[11px] text-gold-400/80">${item.category}</div>
+                        </div>
+                    </div>
+                    <div class="flex items-center gap-2 flex-shrink-0">
+                        <div class="flex items-center bg-obsidian-950 border border-gold-600/30 rounded-lg px-2 py-1">
+                            <span class="text-xs text-gold-400 mr-1">₹</span>
+                            <input type="number" value="${item.price}" min="1" 
+                                onchange="updateMenuItemPrice('${item.id}', this.value)"
+                                class="w-14 bg-transparent text-xs font-bold text-stone-100 focus:outline-none">
+                        </div>
+                        <button onclick="removeMenuItem('${item.id}')" class="p-2 rounded-lg text-red-400 hover:bg-red-950/50 transition" title="Delete Item">
+                            <i class="fa-solid fa-trash text-xs"></i>
+                        </button>
+                    </div>
+                `;
+                list.appendChild(row);
+            });
+        }
+
+        // =========================================================================
+        // 10. UTILITIES
+        // =========================================================================
+        function showToast(msg) {
+            const banner = document.getElementById("toast-banner");
+            document.getElementById("toast-text").textContent = msg;
+            banner.classList.remove("opacity-0");
+            clearTimeout(window.toastTimer);
+            window.toastTimer = setTimeout(() => {
+                banner.classList.add("opacity-0");
+            }, 2400);
+        }
+
+        function escapeHTML(str) {
+            if (!str) return "";
+            return str.replace(/[&<>'"]/g, c => ({
+                "&": "&amp;",
+                "<": "&lt;",
+                ">": "&gt;",
+                "'": "&#39;",
+                '"': "&quot;"
+            }[c]));
+        }
+    </script>
+</body>
+</html>
